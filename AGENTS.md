@@ -67,7 +67,7 @@ Each app can have its own nested `AGENTS.md`; agents read the nearest one in the
 
 **The package manager is chosen at install time and is not fixed.** Detect it before running anything, in this order:
 
-1. The `packageManager` field in the root `package.json` (e.g. `"pnpm@10.11.1"`) — authoritative when present.
+1. The `packageManager` field in the root `package.json` (e.g. `"pnpm@10.34.5"`) — authoritative when present.
 2. The lockfile at the repo root: `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `package-lock.json` → npm.
 
 ```bash

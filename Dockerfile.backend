@@ -1,6 +1,6 @@
 FROM node:22-alpine AS base
 WORKDIR /server
-RUN corepack enable && corepack prepare pnpm@10.11.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 
 FROM base AS dependencies
 # Only dependency metadata affects this installation layer.

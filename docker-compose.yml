@@ -19,7 +19,9 @@ services:
       timeout: 5s
       retries: 15
   redis:
-    image: redis:7-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile.redis
     networks: [data]
     restart: unless-stopped
     command: [redis-server, --appendonly, "yes"]

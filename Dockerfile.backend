@@ -1,4 +1,4 @@
-FROM node:22-alpine AS base
+FROM node:22.24.0-alpine3.25 AS base
 WORKDIR /server
 RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 
@@ -23,7 +23,14 @@ COPY apps/storefront/package.json ./apps/storefront/package.json
 RUN --mount=type=cache,id=channelkhan-pnpm,target=/pnpm/store,sharing=locked \
     pnpm --filter @dtc/backend... install --prod --frozen-lockfile --store-dir /pnpm/store --package-import-method copy
 
-FROM base AS runtime
+# The running server only needs Node itself. npm, corepack and yarn are
+# removed: the server never uses them, and the packages bundled inside them
+# are what security scans flag. Alpine's latest security fixes are applied.
+FROM node:22.24.0-alpine3.25 AS runtime
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
 WORKDIR /server/apps/backend/.medusa/server
 # Preserve pnpm's relative links and the audited lockfile/overrides at runtime.
 COPY --from=production-dependencies /server/node_modules /server/node_modules

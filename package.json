@@ -33,7 +33,10 @@
       "body-parser@1": "1.20.9",
       "postcss-selector-parser@6": "6.1.5",
       "react-router@7": "7.18.5",
-      "react-router-dom@7": "7.18.5"
+      "react-router-dom@7": "7.18.5",
+      "cross-spawn@7": "7.1.2",
+      "minimatch@11": "11.0.19",
+      "js-yaml@4": "4.3.2"
     }
   },
   "devDependencies": {

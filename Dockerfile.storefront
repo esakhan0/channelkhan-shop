@@ -1,4 +1,4 @@
-FROM node:22-alpine
+FROM node:22.24.0-alpine3.25 AS build
 WORKDIR /server
 RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 # Install before copying source, so normal edits reuse this layer.
@@ -18,7 +18,26 @@ ENV NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL
 ENV NEXT_PUBLIC_STRIPE_KEY=$NEXT_PUBLIC_STRIPE_KEY
 ENV NEXT_PUBLIC_DEFAULT_REGION=gb
 RUN pnpm --filter @dtc/storefront build
+
+# The running shop only needs Node itself. npm, corepack, pnpm and yarn are
+# left out: the packages bundled inside them are what security scans flag.
+# Alpine's latest security fixes are applied.
+FROM node:22.24.0-alpine3.25 AS runtime
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn-*
+ARG NEXT_PUBLIC_MEDUSA_BACKEND_URL
+ARG NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_BASE_URL
+ARG NEXT_PUBLIC_STRIPE_KEY
+ENV NEXT_PUBLIC_MEDUSA_BACKEND_URL=$NEXT_PUBLIC_MEDUSA_BACKEND_URL
+ENV NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=$NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL
+ENV NEXT_PUBLIC_STRIPE_KEY=$NEXT_PUBLIC_STRIPE_KEY
+ENV NEXT_PUBLIC_DEFAULT_REGION=gb
+COPY --from=build /server /server
 ENV NODE_ENV=production
 WORKDIR /server/apps/storefront
 EXPOSE 8000
-CMD ["pnpm", "start"]
+CMD ["node_modules/.bin/next", "start", "-p", "8000"]
